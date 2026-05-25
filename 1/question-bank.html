@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #0f172a 50%, #1a1f3d 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .floating-orbs {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.12;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            top: -100px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: #6366f1;
+            bottom: -50px;
+            left: -50px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+            padding: 0.6rem 1.4rem;
+            background: rgba(30, 41, 59, 0.7);
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: rgba(51, 65, 85, 0.8);
+            color: #e2e8f0;
+            transform: translateX(-2px);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-area {
+            max-width: 700px;
+            margin: 0 auto 2.5rem auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            background: rgba(30, 41, 59, 0.5);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-area input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            color: #e2e8f0;
+        }
+
+        .input-area input::placeholder {
+            color: #64748b;
+        }
+
+        .input-area input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .input-area input:disabled {
+            background: rgba(30, 41, 59, 0.8);
+            color: #94a3b8;
+        }
+
+        .input-area button {
+            padding: 0.9rem 2rem;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-self: flex-start;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+        }
+
+        .input-area button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .input-area button:active {
+            transform: translateY(0);
+        }
+
+        #answerInput {
+            display: none;
+        }
+
+        #addBtn {
+            display: none;
+        }
+
+        .question-list {
+            max-width: 700px;
+            margin: 0 auto;
+            list-style: none;
+        }
+
+        .question-item {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.08);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .question-item:hover {
+            border-color: rgba(148, 163, 184, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .question-text {
+            color: #f1f5f9;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            font-size: 1.05rem;
+        }
+
+        .question-text strong {
+            color: #60a5fa;
+        }
+
+        .answer-text {
+            color: #94a3b8;
+            font-style: italic;
+            margin-bottom: 0.7rem;
+            line-height: 1.5;
+        }
+
+        .answer-text strong {
+            color: #a78bfa;
+            font-style: normal;
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+            transform: scale(1.05);
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #64748b;
+            margin-top: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .stats-bar {
+            max-width: 700px;
+            margin: 0 auto 1.5rem auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.5rem;
+        }
+
+        .stats-bar span {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .stats-bar strong {
+            color: #60a5fa;
+        }
+
+        /* Practice Mode Styles */
+        .practice-section {
+            max-width: 700px;
+            margin: 3rem auto 0 auto;
+            display: none;
+        }
+
+        .practice-section.visible {
+            display: block;
+        }
+
+        .practice-title {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: #cbd5e1;
+        }
+
+        .practice-title span {
+            background: linear-gradient(90deg, #34d399, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .practice-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .practice-question {
+            font-size: 1.3rem;
+            color: #f1f5f9;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .practice-question strong {
+            color: #60a5fa;
+            margin-right: 0.5rem;
+        }
+
+        .practice-answer {
+            font-size: 1.1rem;
+            color: #a78bfa;
+            margin-bottom: 1.5rem;
+            min-height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s ease;
+        }
+
+        .practice-answer.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .practice-answer strong {
+            color: #34d399;
+            font-style: normal;
+            margin-right: 0.5rem;
+        }
+
+        .practice-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .practice-btns button {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reveal-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+        }
+
+        .reveal-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .practice-counter {
+            text-align: center;
+            margin-top: 1rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .divider {
+            max-width: 700px;
+            margin: 3rem auto 2rem auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.2), transparent);
+            display: none;
+        }
+
+        .divider.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <a href="index.html" class="back-btn">&larr; Back</a>
+    <h1>Question Bank</h1>
+
+    <div class="input-area">
+        <input type="text" id="questionInput" placeholder="Type your question here...">
+        <input type="text" id="answerInput" placeholder="Type the answer here...">
+        <button id="nextBtn" onclick="showAnswerBox()">Next</button>
+        <button id="addBtn" onclick="addQuestion()">Add Question</button>
+    </div>
+
+    <div class="stats-bar" id="statsBar" style="display: none;">
+        <span><strong id="qCount">0</strong> questions</span>
+    </div>
+
+    <ul class="question-list" id="questionList"></ul>
+    <p class="empty-msg" id="emptyMsg">No questions added yet. Start by typing above!</p>
+
+    <div class="divider" id="divider"></div>
+
+    <div class="practice-section" id="practiceSection">
+        <h2 class="practice-title"><span>Practice Mode</span> — Test Yourself</h2>
+        <div class="practice-card">
+            <div class="practice-question" id="practiceQuestion">Question appears here</div>
+            <div class="practice-answer" id="practiceAnswer">Answer appears here</div>
+            <div class="practice-btns">
+                <button class="reveal-btn" id="revealBtn" onclick="revealAnswer()">Show Answer</button>
+                <button class="next-btn" id="nextQBtn" onclick="nextPracticeQuestion()" style="display:none;">Next Question</button>
+            </div>
+        </div>
+        <div class="practice-counter" id="practiceCounter">Question 1 of 3</div>
+    </div>
+
+    <script>
+        let questionCount = 0;
+        let currentQuestion = '';
+        let qaBank = [];
+        let practiceIndex = 0;
+
+        function showAnswerBox() {
+            const qInput = document.getElementById('questionInput');
+            const aInput = document.getElementById('answerInput');
+            const nextBtn = document.getElementById('nextBtn');
+            const addBtn = document.getElementById('addBtn');
+            const qText = qInput.value.trim();
+
+            if (qText === '') return;
+
+            currentQuestion = qText;
+            qInput.disabled = true;
+            qInput.style.opacity = '0.7';
+            nextBtn.style.display = 'none';
+            aInput.style.display = 'block';
+            addBtn.style.display = 'inline-block';
+            aInput.focus();
+        }
+
+        function addQuestion() {
+            const aInput = document.getElementById('answerInput');
+            const list = document.getElementById('questionList');
+            const emptyMsg = document.getElementById('emptyMsg');
+            const statsBar = document.getElementById('statsBar');
+            const qCountSpan = document.getElementById('qCount');
+            const aText = aInput.value.trim();
+
+            questionCount++;
+
+            const li = document.createElement('li');
+            li.className = 'question-item';
+            li.innerHTML = `
+                <div class="question-text"><strong>Q${questionCount}.</strong> ${escapeHtml(currentQuestion)}</div>
+                <div class="answer-text"><strong>Ans:</strong> ${escapeHtml(aText)}</div>
+                <div class="item-footer">
+                    <button class="delete-btn" onclick="deleteQuestion(this)">Delete</button>
+                </div>
+            `;
+
+            list.appendChild(li);
+
+            qaBank.push({ question: currentQuestion, answer: aText });
+
+            resetForm();
+            emptyMsg.style.display = 'none';
+            statsBar.style.display = 'flex';
+            qCountSpan.textContent = questionCount;
+
+            updatePracticeMode();
+        }
+
+        function resetForm() {
+            const qInput = document.getElementById('questionInput');
+            const aInput = document.getElementById('answerInput');
+            const nextBtn = document.getElementById('nextBtn');
+            const addBtn = document.getElementById('addBtn');
+
+            qInput.value = '';
+            aInput.value = '';
+            qInput.disabled = false;
+            qInput.style.opacity = '1';
+            aInput.style.display = 'none';
+            addBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+            qInput.focus();
+            currentQuestion = '';
+        }
+
+        function deleteQuestion(btn) {
+            const item = btn.closest('.question-item');
+            const index = Array.from(item.parentNode.children).indexOf(item);
+            item.remove();
+
+            qaBank.splice(index, 1);
+            renumberQuestions();
+
+            const list = document.getElementById('questionList');
+            const emptyMsg = document.getElementById('emptyMsg');
+            const statsBar = document.getElementById('statsBar');
+            const qCountSpan = document.getElementById('qCount');
+
+            if (list.children.length === 0) {
+                emptyMsg.style.display = 'block';
+                statsBar.style.display = 'none';
+                questionCount = 0;
+            } else {
+                qCountSpan.textContent = questionCount;
+            }
+
+            updatePracticeMode();
+        }
+
+        function renumberQuestions() {
+            const items = document.querySelectorAll('.question-item');
+            items.forEach((item, index) => {
+                const qDiv = item.querySelector('.question-text');
+                const text = qDiv.textContent.replace(/^Q\d+\.\s*/, '');
+                qDiv.innerHTML = `<strong>Q${index + 1}.</strong> ${escapeHtml(text)}`;
+            });
+            questionCount = items.length;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /* Practice Mode Functions */
+        function updatePracticeMode() {
+            const practiceSection = document.getElementById('practiceSection');
+            const divider = document.getElementById('divider');
+
+            if (qaBank.length > 0) {
+                practiceSection.classList.add('visible');
+                divider.classList.add('visible');
+                practiceIndex = 0;
+                loadPracticeQuestion();
+            } else {
+                practiceSection.classList.remove('visible');
+                divider.classList.remove('visible');
+            }
+        }
+
+        function loadPracticeQuestion() {
+            if (qaBank.length === 0) return;
+
+            const qEl = document.getElementById('practiceQuestion');
+            const aEl = document.getElementById('practiceAnswer');
+            const revealBtn = document.getElementById('revealBtn');
+            const nextBtn = document.getElementById('nextQBtn');
+            const counter = document.getElementById('practiceCounter');
+
+            qEl.innerHTML = `<strong>Q${practiceIndex + 1}.</strong> ${escapeHtml(qaBank[practiceIndex].question)}`;
+            aEl.innerHTML = `<strong>Ans:</strong> ${escapeHtml(qaBank[practiceIndex].answer)}`;
+            aEl.classList.remove('revealed');
+
+            revealBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'none';
+            counter.textContent = `Question ${practiceIndex + 1} of ${qaBank.length}`;
+        }
+
+        function revealAnswer() {
+            const aEl = document.getElementById('practiceAnswer');
+            const revealBtn = document.getElementById('revealBtn');
+            const nextBtn = document.getElementById('nextQBtn');
+
+            aEl.classList.add('revealed');
+            revealBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextPracticeQuestion() {
+            practiceIndex = (practiceIndex + 1) % qaBank.length;
+            loadPracticeQuestion();
+        }
+
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') showAnswerBox();
+        });
+
+        document.getElementById('answerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addQuestion();
+        });
+    </script>
+</body>
+</html>
